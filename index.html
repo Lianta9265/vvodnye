@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тест: Вводные слова</title>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Georgia', serif;
+    }
+    html {
+      height: 100%;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 60px 40px;
+      min-height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .test-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 60px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+      border: 3px solid #667eea;
+    }
+    h1 {
+      color: #2d3748;
+      font-size: 64px;
+      margin: 0 0 24px 0;
+      text-align: center;
+    }
+    .instruction {
+      color: #718096;
+      font-size: 32px;
+      text-align: center;
+      margin: 0 0 48px 0;
+      font-style: italic;
+    }
+    .text-content {
+      line-height: 2;
+      font-size: 36px;
+      color: #2d3748;
+      margin-bottom: 48px;
+    }
+    .dropdown {
+      display: inline-block;
+      position: relative;
+      margin: 0 8px;
+    }
+    select {
+      padding: 6px 40px 6px 12px;
+      font-size: 28px;
+      font-family: 'Georgia', serif;
+      border: 3px solid #cbd5e0;
+      border-radius: 10px;
+      background: #f7fafc;
+      color: #2d3748;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath fill='%232d3748' d='M10 15L3 7h14z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+    }
+    select:hover {
+      border-color: #667eea;
+      background: #edf2f7;
+    }
+    select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    select.correct {
+      border-color: #48bb78;
+      background: #f0fff4;
+    }
+    select.incorrect {
+      border-color: #f56565;
+      background: #fff5f5;
+    }
+    .button-container {
+      text-align: center;
+      margin-top: 48px;
+    }
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #ffffff;
+      border: none;
+      padding: 40px 120px;
+      font-size: 48px;
+      font-weight: 600;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+    }
+    button:active {
+      transform: translateY(0);
+    }
+    .result {
+      text-align: center;
+      margin-top: 48px;
+      padding: 40px;
+      background: #edf2f7;
+      border-radius: 16px;
+      font-size: 48px;
+      font-weight: 600;
+      color: #2d3748;
+      display: none;
+    }
+    .result.show {
+      display: block;
+      animation: fadeIn 0.5s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .result-score {
+      color: #667eea;
+      font-size: 72px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="test-card">
+      <h1 id="test-title">Тест: Вводные слова</h1>
+      <p class="instruction" id="instruction">Выберите правильные вводные слова из выпадающих списков</p>
+      <div class="text-content" id="text-content"></div>
+      <div class="button-container">
+        <button id="check-button">Проверить ответы</button>
+      </div>
+      <div class="result" id="result">
+        <div>Результат:</div>
+        <div class="result-score" id="score"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // варианты слов
+    const words = [
+      { word: "итак", text: "ИТАК" },
+      { word: "во-первых", text: "ВО-ПЕРВЫХ" },
+      { word: "во-вторых", text: "ВО-ВТОРЫХ" },
+      { word: "наконец", text: "НАКОНЕЦ" },
+      { word: "наоборот", text: "НАОБОРОТ" },
+      { word: "значит", text: "ЗНАЧИТ" },
+      { word: "кроме того", text: "КРОМЕ ТОГО" }
+    ];
+
+    // сам текст упражнения с пустыми местами
+    const textTemplate = [
+      { type: "blank", correct: "итак" },
+      { type: "text", content: ", вводные слова — путеводители. " },
+      { type: "blank", correct: "во-первых" },
+      { type: "text", content: ", они помогают сделать нужные акценты. " },
+      { type: "blank", correct: "во-вторых" },
+      { type: "text", content: ", они объясняют логику. " },
+      { type: "blank", correct: "наконец" },
+      { type: "text", content: ", они подводят к выводу.\nОни не запутывают собеседника, а, " },
+      { type: "blank", correct: "наоборот" },
+      { type: "text", content: ", помогают разложить информацию по полочкам. " },
+      { type: "blank", correct: "значит" },
+      { type: "text", content: ", тот, кто владеет ими, не просто говорит — он ведёт за собой.\n" },
+      { type: "blank", correct: "кроме того" },
+      { type: "text", content: ", он делает это тонко, ненавязчиво." }
+    ];
+
+    let dropdowns = [];
+
+    function shuffleArray(array) {
+      const newArray = [...array];
+      for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+      }
+      return newArray;
+    }
+
+    function createDropdown(correctWord, index) {
+      const select = document.createElement('select');
+      select.className = 'dropdown-select';
+      select.dataset.correct = correctWord;
+      select.dataset.index = index;
+
+      const defaultOption = document.createElement('option');
+      defaultOption.value = '';
+      defaultOption.textContent = '___';
+      defaultOption.selected = true;
+      select.appendChild(defaultOption);
+
+      const shuffledWords = shuffleArray(words);
+      shuffledWords.forEach(wordObj => {
+        const option = document.createElement('option');
+        option.value = wordObj.word;
+        option.textContent = wordObj.text;
+        select.appendChild(option);
+      });
+
+      return select;
+    }
+
+    function renderText() {
+      const container = document.getElementById('text-content');
+      container.innerHTML = '';
+      dropdowns = [];
+      let blankIndex = 0;
+
+      textTemplate.forEach(item => {
+        if (item.type === 'text') {
+          const lines = item.content.split('\n');
+          lines.forEach((line, i) => {
+            if (i > 0) container.appendChild(document.createElement('br'));
+            container.appendChild(document.createTextNode(line));
+          });
+        } else if (item.type === 'blank') {
+          const wrapper = document.createElement('span');
+          wrapper.className = 'dropdown';
+          const select = createDropdown(item.correct, blankIndex);
+          wrapper.appendChild(select);
+          container.appendChild(wrapper);
+          dropdowns.push(select);
+          blankIndex++;
+        }
+      });
+    }
+
+    function checkAnswers() {
+      let correctCount = 0;
+      const totalCount = dropdowns.length;
+
+      dropdowns.forEach(select => {
+        const selectedValue = select.value;
+        const correctValue = select.dataset.correct;
+
+        if (selectedValue === correctValue) {
+          select.className = 'dropdown-select correct';
+          correctCount++;
+        } else if (selectedValue !== '') {
+          select.className = 'dropdown-select incorrect';
+        }
+      });
+
+      const resultDiv = document.getElementById('result');
+      const scoreDiv = document.getElementById('score');
+      scoreDiv.textContent = `${correctCount}/${totalCount} верных`;
+      resultDiv.classList.add('show');
+    }
+
+    renderText();
+    document.getElementById('check-button').addEventListener('click', function(e) {
+      e.preventDefault();
+      checkAnswers();
+    });
+  </script>
+</body>
+</html>
